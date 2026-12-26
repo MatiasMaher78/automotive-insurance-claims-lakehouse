@@ -1,0 +1,68 @@
+
+# Estado vigente · Entregable 02 · PASS
+
+La ingesta Bronze se ejecutó en Databricks Free Edition con Serverless y Unity Catalog. Los diez CSV de Insurance Sample Database v2 100K Auto pasaron el control SHA-256. El volumen administrado es `automotive_insurance.landing.insurance_source`. El esquema `automotive_insurance.bronze` contiene diez tablas Delta administradas con 73.434 registros.
+
+Se resolvió el rechazo de `errorifexists` con una vista temporal y CTAS exclusivo. La segunda pasada omitió las diez tablas y conservó la versión 0 de cada una. El control independiente devolvió `SNAPSHOT_OK` con cero diferencias de contenido y cero PK duplicadas. Ambas huellas observadas coinciden. Falta la salida de la primera pasada exitosa y su huella. La [bitácora de cierre](reports/bronze_validation_02.md) distingue los resultados reales de los simulados.
+
+El alcance aprobado llega hasta Bronze. El pipeline validado queda como referencia para una etapa posterior. Silver requiere una instrucción nueva. Se conservan los hallazgos del Entregable 01 sobre pólizas con varios vehículos, siniestros aprobados sin pago y franquicias.
+
+## Antecedentes del Entregable 01
+
+# Contexto de coordinación · Automotive Insurance Claims Lakehouse
+
+**Cierre del Entregable 01**. Fuente definitiva aprobada: [Insurance Sample Database v2, edición 100K](https://databasesample.com/datasets/insurance-sample-database), datos sintéticos bajo CC0 1.0. Se completó la preparación local. El Entregable 02 utilizó la selección aprobada para la primera carga.
+
+## Material de trabajo vigente
+
+- Raíz: `C:\dev\Proyectos\automotive-insurance-claims-lakehouse`.
+- Original completo: `data/raw/insurance_v2_100k/csv.zip`, 31 tablas, 255.185 registros.
+- El paquete local de 10 CSV individuales en `data/prepared/insurance_v2_100k_auto/` fue la entrada de Bronze. El ZIP preparado se conserva localmente.
+- Verificación: `python prepare_auto.py` y `reports/insurance_v2_100k.json`. El informe identifica cada columna, tipo, clave, conteo y huella. README.md detalla las relaciones y PROJECT_MEMORY.md documenta las pruebas.
+- La licencia de la fuente actual es [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). El proveedor permite reutilizar los datos sin atribución según sus [términos](https://databasesample.com/terms-of-service). La revisión de CC BY pertenece al historial del Entregable 00. El uso futuro de Free Edition sigue sujeto a los [términos del servicio](https://www.databricks.com/legal/databricks-free-edition) para práctica personal sin fines de lucro.
+
+## Decisiones que afectan el modelo futuro
+
+La categoría Auto incluye Motorcycle. Las 2.667 pólizas se determinan por categoría y plan. Se conservan las 863 sin vehículo asociado. Hay 825 con varios vehículos y el siniestro solo referencia la póliza. Para mantener la granularidad del siniestro, evitar atribuir el mismo importe a todos los vehículos.
+
+`payments` contiene 30.408 cobros de facturas. `claim_payments` registra 308 indemnizaciones. Las comisiones referencian un pago de prima y una póliza. En v2 el importe pagado del siniestro coincide con el aprobado en la evaluación. Volver a descontar la franquicia subestimaría la indemnización. Quedan 155 siniestros aprobados sin pago. Esta selección carece de un campo explícito de reserva.
+
+El paquete conserva las claves técnicas internas y excluye identificadores personales, códigos de negocio, referencias financieras y texto libre. La ingesta Bronze utilizó las columnas y huellas del informe aprobado.
+
+## Archivo histórico · Entregable 00
+
+La evaluación y las decisiones que siguen corresponden a la primera fuente, conservada íntegramente para trazabilidad.
+
+## Contexto de coordinación · Automotive Insurance Claims Lakehouse
+
+**Estado al cierre del Entregable 00**. Fuente validada para práctica local. La siguiente fase requiere autorización del responsable del proyecto. Ruta de trabajo en Windows: `C:\dev\Proyectos\automotive-insurance-claims-lakehouse`.
+
+## Evidencia disponible
+
+GenerateRealData atribuye el origen de [Synthetic Auto Insurance Policies and Claims v1](https://www.kaggle.com/datasets/generaterealdata/synthetic-auto-insurance-claims) a su generador sintético. Datos sujetos a [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Originales intactos en `data/raw/`. Estadísticas locales en `reports/source_profile.json`. README.md contiene los 42 campos y PROJECT_MEMORY.md registra el procedimiento.
+
+Los conteos publicados y locales coinciden. Hay 30.000 titulares, 37.000 vehículos, 37.000 pólizas, 50.000 siniestros y 38.843 pagos. CSV y SQLite coinciden fila por fila. Los 35 controles del proveedor dieron cero. La fuente es una instantánea con un pago por siniestro pagado. Queda pendiente definir cómo tratar pagos parciales y cambios de estado si se incorporan otras fuentes.
+
+## Decisión pendiente antes de una carga
+
+El aprendizaje personal y sin fines de lucro encaja en principio con la sección 3.1 de los [términos de Databricks Free Edition](https://www.databricks.com/legal/databricks-free-edition). Las secciones 3.4, 4 y 6 exigen derechos suficientes, describen protección limitada en un entorno compartido y otorgan al servicio una licencia mundial, perpetua e irrevocable que incluye redistribución, relicencia y usos para entrenamiento de IA.
+
+La [sección 2(a)(1) de CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode.en) excluye la sublicencia. La sección 2(a)(5) prevé una oferta directa del licenciante a los destinatarios. Queda por aclarar si el usuario puede otorgar todos los derechos solicitados por Free Edition sobre estos datos. Antes de transferirlos, confirmar esa compatibilidad con el titular o recabar permiso específico. Retirar campos reduce la exposición y deja abierta la cuestión de derechos. Esta revisión es preliminar.
+
+La [documentación de Free Edition](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations) indica cómputo serverless, cuotas de uso, salida a internet restringida, un workspace y un metastore, y hasta cinco tareas de Jobs simultáneas. El proyecto sigue en local. La prueba histórica de Spark de otro proyecto queda fuera de este entregable.
+
+## Propuesta de minimización para revisión
+
+| Tabla | Excluir de una futura proyección | Conservar por su función |
+|---|---|---|
+| policyholders | full_name, date_of_birth, city, zip_code, licensed_since, credit_band | policyholder_id y state para relaciones y ubicación |
+| vehicles | vin, market_value, make, model, model_year, body_type | vehicle_id para comprobar la relación con pólizas |
+| policies | policy_number | Claves técnicas, cobertura, deducible, prima, vigencia y estado |
+| claims | claim_number | Claves técnicas, fechas, estado geográfico, riesgo, estado e importes |
+| claim_payments | payee y method | payment_id, claim_id, paid_on y amount |
+
+No aparecen columnas de teléfono o correo electrónico en los cinco esquemas. Excluir cualquier contacto que se incorpore en futuras versiones. Los códigos de destinatario y método son categorías. Se propone descartarlos por falta de uso inicial. Conservar los identificadores técnicos sintéticos necesarios para uniones y deduplicación. Los controles sobre campos excluidos se pueden repetir en local.
+
+## Próxima decisión
+
+Tras resolver los derechos y recibir autorización, acordar la lista de columnas y el contrato de entrada, con fechas ISO, importes decimales, claves y granularidad. Después planificar una primera validación propia en Databricks Free Edition con Unity Catalog, PySpark, Spark SQL y Delta Lake. Bronze, Silver, Gold, pytest, Jobs, GitHub Actions y la extensión con Airflow son objetivos posteriores.

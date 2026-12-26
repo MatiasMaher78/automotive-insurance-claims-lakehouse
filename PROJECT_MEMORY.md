@@ -1,0 +1,108 @@
+# Memoria del proyecto · Entregable 02 · PASS
+
+## Cierre en Databricks Free Edition
+
+El usuario confirmó la ejecución real de Bronze y la evaluación favorable de ChatGPT Web. Unity Catalog gestiona el volumen `automotive_insurance.landing.insurance_source` y las diez tablas Delta de `automotive_insurance.bronze`. Se verificaron los diez SHA-256 de origen y 55 columnas. La validación independiente devolvió `SNAPSHOT_OK` sobre 73.434 filas, con cero diferencias de contenido y cero PK duplicadas.
+
+El primer intento falló en Spark Connect por `errorifexists`. El control posterior encontró Bronze vacío. La corrección en la celda 3 de 01 registra una vista temporal y usa CTAS exclusivo. El historial confirmó `CREATE TABLE AS SELECT` como última operación de cada tabla y versión 0 en las diez.
+
+La segunda pasada registró `CREATED 0 SKIPPED 10` e `IDEMPOTENCY_OK` con cero cambios de versión. Su `E02_FINGERPRINT` coincide con la de la validación independiente. Falta el registro completo de la primera pasada exitosa, incluidos su resumen y su huella. La [bitácora del Entregable 02](reports/bronze_validation_02.md) conserva la huella comunicada y diferencia la ejecución real de las cuatro pruebas locales simuladas.
+
+## Preparación local previa al cierre
+
+Se verificaron localmente las 73.434 filas preparadas y el manifiesto de aprobación. Se contrastaron `id`, cabeceras, tamaños y huellas en los diez CSV, junto con las diez referencias del informe. Se conservaron las fuentes y evidencias previas. Durante esa revisión inicial, la raíz carecía de metadatos Git y se trabajó localmente.
+
+Se incorporaron cuatro notebooks fuente en `notebooks/`. El contrato común evita divergencias entre ingesta y validación. La lectura usa esquemas STRING explícitos y compara el CSV leído por PySpark con una lectura estricta de los bytes verificados. El preflight global revisa también las tablas existentes antes de cualquier creación. Cada ejecución termina con una huella de identidad y versión de las tablas. El segundo recorrido exige diez omisiones.
+
+Se conservaron los hallazgos de cardinalidad, pagos y franquicia del Entregable 01. En el cierre se inicializó Git en la raíz del proyecto y se preparó una selección explícita de código, pruebas, documentación y reglas de exclusión. Los datasets y los perfiles JSON permanecen locales.
+
+# Memoria del proyecto · Entregable 01
+
+## Adquisición y preservación
+
+25 de diciembre de 2026 según el equipo. Se leyeron README.md, PROJECT_MEMORY.md y CHATGPT_PROJECT_CONTEXT.md antes de iniciar la descarga. Se aprobó [Insurance Sample Database](https://databasesample.com/datasets/insurance-sample-database), v2, 100K, CC0 1.0. Los [términos de Database Sample](https://databasesample.com/terms-of-service) declaran el origen sintético. El proveedor publica 31 tablas y 255.185 filas para esa edición. El total 100K identifica el número de facturas.
+
+Se creó `data/raw/insurance_v2_100k/` para conservar el ZIP original de 4.926.651 bytes. Comandos desde la raíz del proyecto:
+
+```powershell
+New-Item -ItemType Directory data/raw/insurance_v2_100k
+Invoke-WebRequest 'https://database-sample-website.s3.eu-north-1.amazonaws.com/datasets/insurance-sample-database/v2/flagship/100k/csv.zip' -OutFile data/raw/insurance_v2_100k/csv.zip
+Get-FileHash data/raw/insurance_v2_100k/csv.zip -Algorithm SHA256
+python -m zipfile -l data/raw/insurance_v2_100k/csv.zip
+python prepare_auto.py
+Get-FileHash data/prepared/insurance_v2_100k_auto.zip -Algorithm SHA256
+```
+
+| Archivo | SHA-256 local |
+|---|---|
+| Original v2 100K | `04171781e76a61ab68f82bd4867cf27c1fa59e8587cd577b6f14478431b18dc5` |
+| Paquete Auto | `f8061571cff1b8a3073554b0275f56dc1c7de4d4adc8f56c6ec305760943c3d8` |
+
+Las huellas fijan la descarga y el paquete locales. Se verificaron los CRC del origen y del paquete. El informe local `reports/insurance_v2_100k.json` incluye los nombres, cabeceras, conteos y SHA-256 de cada tabla de origen, además del esquema y las huellas de salida. El ZIP se leyó directamente para evitar copias descomprimidas de los campos excluidos.
+
+## Pruebas y resultados locales
+
+1. Se contaron 255.185 filas mediante un lector CSV estricto en 31 archivos, incluidas 100.000 facturas. Cada tabla tiene cabecera sin repeticiones, ancho uniforme y claves `id` presentes y únicas. Se revisaron las diez relaciones necesarias en el origen y en los CSV resultantes.
+2. Desde la categoría Auto, los planes 1 a 5 aportan respectivamente 475, 1.079, 696, 246 y 171 pólizas. La selección por categoría incluye motocicletas. Para identificar las pólizas se usaron las relaciones del catálogo, independientemente de la presencia de vehículo.
+3. Se usó una lista explícita de columnas. Se releyeron los 10 CSV preparados, con 73.434 filas y 55 columnas distribuidas entre tablas. Cero campos vacíos, PK duplicadas, FK huérfanas o errores de tipo. Se validaron los vocabularios cerrados de todas las cadenas. Los esquemas lógicos del informe corresponden a la proyección y su futura lectura.
+4. Se cotejaron por separado las filas y columnas de cada CSV empaquetado contra la selección directa del ZIP original. Coincidieron orden, valores y conteos. Los archivos del paquete también coinciden byte por byte con la carpeta preparada.
+5. Las 2.667 comisiones enlazan con pagos cuya factura pertenece a la misma póliza. Los 30.408 cobros igualan el importe de su factura. Quedan 2.670 facturas sin pago asociado. El estado de origen `issued` se conserva incluso cuando existe cobro.
+6. Los 650 siniestros caen dentro de la vigencia y sus denuncias ocurren desde la fecha del incidente en adelante. Cada siniestro tiene una evaluación. Hay 463 aprobados, 113 denegados y 74 en revisión. Los 308 pagos corresponden a siniestros aprobados. Hay 155 aprobados sin pago asociado en la instantánea. Esa ausencia por sí sola resulta insuficiente para calcular reservas pendientes.
+7. La primera prueba restó la franquicia al importe aprobado y produjo 308 diferencias. La [regla detallada del proveedor](https://databasesample.com/datasets/insurance-sample-database) y los 1.000 pagos de la fuente confirman que el pago coincide con `claim_assessments.approved`. Se corrigió la comparación con Decimal y se verificaron 308 coincidencias en Auto. Se conservaron los importes originales y `deductible` por separado.
+8. Se compararon las ocho huellas del informe anterior contra los archivos originales del Entregable 00 y el SHA-256 del propio informe contra el registrado al inicio. Todas coinciden. Se mantuvieron los antecedentes de los tres Markdown en sus apartados históricos.
+
+Se realizó la preparación en Windows con Python 3.13.4, biblioteca estándar y PowerShell. El script funciona sin conexión después de la adquisición. La etapa concluye con el paquete local listo para una futura carga.
+
+## Memoria del proyecto · Entregable 00
+
+## Entorno y alcance
+
+25 de diciembre de 2026 según el equipo. Antes de crear la carpeta, `Get-ChildItem -Force C:\dev\Proyectos` y `Test-Path` confirmaron la ausencia del destino. Se creó `C:\dev\Proyectos\automotive-insurance-claims-lakehouse` mediante `New-Item`. La carpeta de sesión de OneDrive ya tenía metadatos Git. El destino es independiente.
+
+`python --version` y `git --version` devolvieron Python 3.13.4 y Git 2.53.0.windows.1. `Get-PSDrive C` registró 47.427.141.632 bytes libres. CIM rechazó la consulta de memoria. GlobalMemoryStatusEx vía ctypes registró 8.269.570.048 bytes físicos visibles y 907.689.984 disponibles en esa medición.
+
+El alcance termina con la validación local. Solo se usaron PowerShell, Git en lectura y la biblioteca estándar de Python. La experiencia previa en otro workspace queda fuera de la evidencia de este proyecto.
+
+## Descarga y trazabilidad
+
+La API pública de Kaggle informó versión 1, CC BY 4.0 y 29.533.062 bytes descomprimidos. Se contrastaron los seis nombres y tamaños con el listado de la API. GenerateRealData declara procedencia totalmente sintética. Esta afirmación se basa en la documentación del autor. La inspección local comprueba estructura y consistencia.
+
+Comandos de obtención ejecutados desde la carpeta del proyecto, con acceso público anónimo:
+
+```powershell
+Invoke-RestMethod 'https://www.kaggle.com/api/v1/datasets/view/generaterealdata/synthetic-auto-insurance-claims'
+Invoke-RestMethod 'https://www.kaggle.com/api/v1/datasets/list/generaterealdata/synthetic-auto-insurance-claims'
+Invoke-WebRequest 'https://www.kaggle.com/api/v1/datasets/download/generaterealdata/synthetic-auto-insurance-claims?datasetVersionNumber=1' -OutFile data/raw/synthetic-auto-insurance-claims.zip
+Invoke-WebRequest 'https://raw.githubusercontent.com/generaterealdata/synthetic-datasets/67f648cd463541f24914ef8a02857741cae10c37/auto-insurance-claims/checks.sql' -OutFile data/raw/checks.sql
+Get-FileHash data/raw/*.zip
+python -m zipfile -l data/raw/synthetic-auto-insurance-claims.zip
+python -m zipfile -e data/raw/synthetic-auto-insurance-claims.zip data/raw
+python profile_source.py
+Get-FileHash reports/source_profile.json
+```
+
+El ZIP mide 10.442.081 bytes. SHA-256 local `85ba80a7025a530013cfa0f5ebeac4b8d9beabfb2692c1db92aa2ac5da17b910`. Se contrastaron los seis archivos extraídos con sus miembros del ZIP por SHA-256. El informe detalla las ocho huellas, incluido el SQL de GitHub. Los hashes constituyen una referencia local para detectar cambios posteriores. La comparación externa disponible fue de nombres y tamaños.
+
+## Resultados
+
+- CRC del ZIP correcto, `PRAGMA integrity_check` devolvió `ok` y `PRAGMA foreign_key_check` devolvió cero filas. Se validaron cuatro FK.
+- Coincidieron las 192.843 filas por PK y posición en los CSV, después de interpretar fechas, enteros, texto y decimales. Se evaluaron 42 columnas. Cero nulos en SQLite, campos vacíos o de solo espacios en CSV, PK repetidas y filas completas duplicadas.
+- El proveedor publica 35 controles satisfactorios. Se revisaron y ejecutaron las 35 consultas SELECT de [checks.sql](https://github.com/generaterealdata/synthetic-datasets/blob/67f648cd463541f24914ef8a02857741cae10c37/auto-insurance-claims/checks.sql) en el orden del archivo. Todas devolvieron 0. Los controles geográficos devuelven un indicador binario. El JSON guarda el escalar de cada consulta.
+- Dos ejecuciones completas generaron el mismo SHA-256 del perfil, `38b9c14ee7a1d8a7400c915235a79967990821aaabf7dd50837512f91f754820`. En la primera prueba de desarrollo, un punto y coma en un comentario alteró el conteo de sentencias. Se corrigió el lector local para omitir comentarios de línea.
+
+| Consultas | Qué se verificó | Resultado local |
+|---|---|---|
+| 1–5 | Unicidad de titular, VIN, número de póliza, vehículo por póliza y número de siniestro | 5/5 |
+| 6–9 | Referencias de pólizas, siniestros y pagos | 4/4 |
+| 10–13 | Estructura del VIN, correspondencias modelo/marca y ciudad/estado, edad al obtener licencia | 4/4 |
+| 14–18 | Duración y estado de póliza, vigencia del siniestro, plazo de denuncia y estado geográfico | 5/5 |
+| 19–20 | Frecuencias relativas de granizo e inundación frente a otras regiones | 2/2 |
+| 21–25 | Reservas y pagos según estado, unicidad del pago y pólizas terminadas | 5/5 |
+| 26–31 | Corte de pérdidas, límites, existencia y suma de pagos, fecha posterior a denuncia | 6/6 |
+| 32–35 | Estados según antigüedad y fechas límite de pago y denuncia | 4/4 |
+
+## Límites de la evidencia
+
+El corte del proveedor es 2026-09-30. Los controles 15 y 25 descartan estados incompatibles concretos. El control 13 aproxima la edad con 365,25 días y umbral de 15,99 años. Las consultas 21, 27 y 30 admiten diferencias de hasta 0,011 USD. Los controles 19 y 20 miden patrones agregados. Estos resultados caracterizan la versión 1 y sus reglas sintéticas. La comparación CSV/SQLite conserva el orden de entrega y puede rechazar archivos reordenados.
+
+Para comprobar `.gitignore` se usó `git check-ignore -v --no-index` con la carpeta nueva como árbol de trabajo y metadatos Git existentes de la sesión en lectura. Se probaron datos originales, informe, cachés, credenciales ficticias como rutas y archivos del proyecto. El informe se conserva localmente. No se inicializó un repositorio.

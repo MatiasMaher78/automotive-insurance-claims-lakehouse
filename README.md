@@ -1,0 +1,105 @@
+# Automotive Insurance Claims Lakehouse
+
+## Entregable 02 · Primera ingesta Bronze
+
+**PASS en Databricks Free Edition.** Se cargaron 73.434 registros en diez tablas administradas Delta. La validación independiente confirmó cero diferencias respecto de los CSV y cero claves primarias duplicadas. La segunda pasada omitió las diez tablas y todas conservaron la versión 0.
+
+La segunda pasada y la validación independiente produjeron la misma huella. Falta la salida completa de la primera pasada exitosa, incluida su huella. El [informe de cierre](reports/bronze_validation_02.md) documenta la evidencia remota, el incidente de Spark Connect y la corrección con CTAS.
+
+### Reproducción en un entorno vacío
+
+Los datos y los informes JSON generados se conservan localmente. El [contrato Bronze](notebooks/00_bronze_contract.py) contiene los esquemas y las huellas de los diez archivos autorizados.
+
+1. Ejecutar [00_unity_catalog_setup.sql](notebooks/00_unity_catalog_setup.sql) en Serverless, empezando por la celda de catálogo. Ante una restricción de catálogo, detenerse.
+2. En Catalog Explorer cargar los diez CSV en `/Volumes/automotive_insurance/landing/insurance_source/insurance_v2_100k_auto/`.
+3. Importar también [00_bronze_contract.py](notebooks/00_bronze_contract.py) junto con [01_bronze_ingestion.py](notebooks/01_bronze_ingestion.py) y [02_bronze_validation.py](notebooks/02_bronze_validation.py) como notebooks en la misma carpeta de Workspace. Ejecutar 01 una vez con Run All para las dos pasadas completas y después 02 para validar de forma independiente.
+
+El destino es `automotive_insurance.bronze.<tabla>`. Cada tabla administrada Delta conserva las columnas del CSV como STRING y agrega `_source_file` (ruta del volumen), `_source_sha256` (huella hexadecimal) y `_ingested_at` (TIMESTAMP de la creación). El contrato consulta el contenido completo de cada tabla antes de decidir `SKIPPED`. Cualquier discrepancia bloquea la carga. La sección que sigue recoge el estado histórico del Entregable 01.
+
+
+**Entregable 01 · Preparación local para Databricks**. El proyecto usa [Insurance Sample Database](https://databasesample.com/datasets/insurance-sample-database) v2, edición 100K. El alcance automotor reúne **2.667 pólizas y 650 siniestros**. La carga de estos diez archivos se verificó en el Entregable 02.
+
+Archivos locales en `data/prepared/insurance_v2_100k_auto/` y manifiesto en `reports/insurance_v2_100k.json`. [Bitácora](PROJECT_MEMORY.md) · [Contexto](CHATGPT_PROJECT_CONTEXT.md)
+
+## Fuente definitiva
+
+El proveedor publica los datos bajo [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) y declara que son sintéticos. Sus [términos](https://databasesample.com/terms-of-service) permiten la reutilización incluso comercial sin exigir atribución. El proyecto conserva la referencia por trazabilidad. La edición 100K corresponde a 100.000 facturas. Localmente se verificaron las 31 tablas y 255.185 filas anunciadas. El `data/raw/insurance_v2_100k/csv.zip` queda separado de los archivos de carga.
+
+## Selección automotriz
+
+Se seleccionó `policy_categories.name = 'Auto'` y se siguieron `policy_plans.category_id → policy_categories.id` y `policies.plan_id → policy_plans.id`. Los planes son Auto Basic, Auto Standard, Auto Plus, Auto Premier y Motorcycle. El último aporta 171 pólizas. Cada CSV conserva la granularidad y los valores del original. En cada tabla `id` es la clave primaria local.
+
+| Tabla | Filas de origen | Filas preparadas | Una fila por | Referencias |
+|---|---:|---:|---|---|
+| policy_categories | 5 | 1 | Categoría | — |
+| policy_plans | 25 | 5 | Plan | category_id → policy_categories |
+| policies | 8.000 | 2.667 | Póliza | plan_id → policy_plans |
+| vehicles | 3.000 | 3.000 | Vehículo | policy_id → policies |
+| invoices | 100.000 | 33.078 | Factura | policy_id → policies |
+| payments | 92.000 | 30.408 | Cobro de prima | invoice_id → invoices |
+| commissions | 8.000 | 2.667 | Comisión | payment_id → payments y policy_id → policies |
+| claims | 2.000 | 650 | Siniestro | policy_id → policies |
+| claim_assessments | 2.000 | 650 | Evaluación | claim_id → claims |
+| claim_payments | 1.000 | 308 | Indemnización | claim_id → claims |
+| **Total seleccionado** | **216.030** | **73.434** | | |
+
+Las 21 tablas restantes quedan en el ZIP original. Los cobros de primas e indemnizaciones representan movimientos distintos. Para asociar un vehículo a un siniestro solo se dispone de la póliza. Hay 863 pólizas sin vehículo y 825 con varios. Una unión directa por póliza podría multiplicar importes.
+
+## Contrato de archivos
+
+Los CSV usan UTF-8, coma, cabecera, salto LF y fechas ISO `yyyy-MM-dd`. El informe describe las 55 columnas por tabla, sus claves y los tipos lógicos propuestos para la lectura. Los IDs se validan como BIGINT, año y tasa como INT, importes como DECIMAL(18,2), fechas como DATE y categorías como STRING con vocabulario cerrado. Los importes conservan la representación de origen.
+
+Se conservaron únicamente las claves que conectan estas diez tablas. Se excluyeron nombres personales, contactos, domicilios, VIN, matrículas, números de póliza, factura y siniestro, referencias de pago, destinatarios, notas, descripciones, documentos y claves de clientes, agentes, empresas y peritos. Los nombres de categorías y planes son etiquetas de catálogo.
+
+## Repetir la preparación
+
+Con el ZIP original en `data/raw/insurance_v2_100k/csv.zip`, ejecutar `python prepare_auto.py` desde la raíz del proyecto con Python 3.13.4. El script usa la biblioteca estándar y trabaja en local. Revisa la huella de entrada, valida la proyección en una carpeta temporal y compara cualquier salida existente antes de publicar el paquete local. El ZIP preparado contiene exclusivamente los diez CSV. El informe registra las huellas de origen y salida.
+
+## Archivo histórico · Entregable 00
+
+La siguiente sección conserva la validación de la fuente anterior. La discusión de licencia CC BY 4.0 corresponde únicamente a ese conjunto de datos.
+
+## Automotive Insurance Claims Lakehouse
+
+Proyecto personal de ingeniería de datos para estudiar la relación entre pólizas, siniestros, reservas y pagos de seguros automotores. El Entregable 00 valida los archivos originales en Windows. La evaluación de derechos para una futura carga en Databricks sigue abierta.
+
+## Fuente y atribución
+
+**GenerateRealData, [Synthetic Auto Insurance Policies and Claims](https://www.kaggle.com/datasets/generaterealdata/synthetic-auto-insurance-claims), versión 1**, bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). El autor declara que generó todos los registros de forma sintética. Los archivos locales conservan su contenido original. El perfil contiene estadísticas derivadas. [Documentación del proveedor](https://www.generaterealdata.com/blog/insurance-claims-dataset/) · [Esquema y controles](https://github.com/generaterealdata/synthetic-datasets/tree/67f648cd463541f24914ef8a02857741cae10c37/auto-insurance-claims).
+
+La licencia permite copiar, redistribuir y adaptar, incluso con fines comerciales. Al compartir, conservar el crédito, la fuente, el enlace a la licencia y los avisos aplicables, indicar los cambios y evitar sugerir aval del autor o imponer restricciones adicionales. La licencia corresponde a los datos.
+
+## Volumen y granularidad
+
+| Tabla | Publicado | CSV local | SQLite local | Una fila por | PK |
+|---|---:|---:|---:|---|---|
+| policyholders | 30.000 | 30.000 | 30.000 | Titular | policyholder_id |
+| vehicles | 37.000 | 37.000 | 37.000 | Vehículo | vehicle_id |
+| policies | 37.000 | 37.000 | 37.000 | Póliza | policy_id |
+| claims | 50.000 | 50.000 | 50.000 | Siniestro | claim_id |
+| claim_payments | 38.843 | 38.843 | 38.843 | Pago | payment_id |
+| **Total** | **192.843** | **192.843** | **192.843** | | |
+
+Los formatos representan las mismas filas. Cada póliza referencia a un titular y un vehículo. Cada siniestro referencia a una póliza y cada pago a un siniestro. Las FK usan el nombre de la PK de destino. En esta versión hay una póliza por vehículo y un pago por siniestro pagado. La unicidad de `policies.vehicle_id` y `claim_payments.claim_id` se observa en los datos y se verifica mediante consultas.
+
+## Esquema esperado y comprobado
+
+Los identificadores técnicos son INTEGER. Las fechas son DATE en el esquema lógico y texto ISO en SQLite. Los campos de texto incluyen los códigos postales. Los importes están en USD y se compararon con Decimal. Todas las columnas son obligatorias.
+
+| Tabla | INTEGER | DATE | NUMERIC | Texto |
+|---|---|---|---|---|
+| policyholders | policyholder_id | date_of_birth, licensed_since | — | full_name, state, city, zip_code, credit_band |
+| vehicles | vehicle_id, model_year | — | (10,2) market_value | vin, make, model, body_type |
+| policies | policy_id, policyholder_id, vehicle_id, deductible | start_date, end_date | (10,2) annual_premium | policy_number, coverage, status |
+| claims | claim_id, policy_id | loss_date, reported_on | (12,2) claim_amount, reserve_amount, paid_total | claim_number, loss_state, peril, status |
+| claim_payments | payment_id, claim_id | paid_on | (12,2) amount | payee, method |
+
+## Reproducción local
+
+Se usó Python 3.13.4 y su biblioteca estándar. Desde la raíz, con la entrega descargada en `data/raw/`, ejecutar `python profile_source.py`. El script permite repetir las verificaciones sin credenciales ni red. Se añadió para cotejar ambos formatos y reproducir los 35 controles. Las huellas fijan la descarga local y el SQL revisado.
+
+Para reconstruir los insumos en una carpeta vacía, descargar el [ZIP v1 de Kaggle](https://www.kaggle.com/api/v1/datasets/download/generaterealdata/synthetic-auto-insurance-claims?datasetVersionNumber=1) como `data/raw/synthetic-auto-insurance-claims.zip`. Verificar el SHA-256 de PROJECT_MEMORY.md y ejecutar `python -m zipfile -e data/raw/synthetic-auto-insurance-claims.zip data/raw`. Guardar [checks.sql](https://raw.githubusercontent.com/generaterealdata/synthetic-datasets/67f648cd463541f24914ef8a02857741cae10c37/auto-insurance-claims/checks.sql) en la misma carpeta, conservando los bytes originales.
+
+El perfil lee SQLite en modo de solo lectura, verifica el ZIP, coteja cada CSV con su tabla ordenada por PK y ejecuta las consultas en una copia en memoria. Un índice temporal sobre `claim_payments.claim_id` acelera la búsqueda de pagos. El informe local `reports/source_profile.json` guarda conteos, tipos, huellas, tamaños y resultados por número de consulta, sin registros ni ejemplos individuales. Git excluye `data/` y los perfiles JSON de `reports/`. El informe de cierre de Bronze se versiona como Markdown.
+
+[Bitácora de validación](PROJECT_MEMORY.md) · [Contexto para coordinación](CHATGPT_PROJECT_CONTEXT.md)
