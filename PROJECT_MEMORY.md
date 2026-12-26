@@ -1,3 +1,15 @@
+# Memoria del proyecto · Entregable 03 · PASS
+
+## Ejecución real y decisión de cierre
+
+El responsable comunicó la aprobación de ChatGPT Web sobre las evidencias de Databricks Free Edition. Silver conservó las 73.434 filas y las 55 columnas de negocio en diez tablas administradas Delta. Los 60 controles críticos reportados y las diez relaciones pasaron. Los conteos, las claves primarias, las referencias, el contenido y los metadatos coincidieron con el contrato.
+
+La primera ejecución encontró `SCHEMA_NOT_FOUND`. Se creó manualmente el esquema `automotive_insurance.silver`. El [setup SQL](notebooks/03_silver_setup.sql) versiona ese paso de forma idempotente. La primera pasada posterior creó las diez tablas. La segunda omitió las diez con cero cambios de versión. El historial conservó la versión 0 y la operación `CREATE TABLE AS SELECT` en cada tabla. La validación independiente confirmó `SILVER_VALIDATION_OK 10 VALIDATED`. Cada huella, Bronze y Silver, fue estable en las tres ejecuciones.
+
+El [informe de cierre](docs/silver_review_03.md) registra las huellas y la procedencia de la evidencia. Las 16 pruebas locales cubren el contrato y las decisiones con la biblioteca estándar. Los controles de calidad sobre tablas reales se ejecutaron en Databricks.
+
+Se preservaron 863 pólizas sin vehículo, 825 con varios y 155 siniestros aprobados sin pago. Falta confirmar la moneda y la unidad de `commissions.rate`. La referencia Git anterior es `c9b133f` para Bronze.
+
 # Memoria del proyecto · Entregable 02 · PASS
 
 ## Cierre en Databricks Free Edition

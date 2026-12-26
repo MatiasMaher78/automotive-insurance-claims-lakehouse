@@ -1,5 +1,17 @@
 # Automotive Insurance Claims Lakehouse
 
+## Entregable 03 · Silver y calidad de datos · PASS
+
+La ejecución real en Databricks Free Edition validó 10 tablas Delta administradas en `automotive_insurance.silver`. Se conservaron las 73.434 filas, las 55 columnas de negocio y los tres metadatos de origen por tabla. Los 60 controles críticos reportados y las 10 relaciones pasaron sin incumplimientos. La comparación independiente encontró cero diferencias de contenido.
+
+La primera pasada creó diez tablas. La segunda omitió las diez y mantuvo la versión 0 de cada una. La validación de solo lectura confirmó el mismo estado. El [informe de cierre](docs/silver_review_03.md) reúne las dos huellas observadas en las tres ejecuciones y distingue la evidencia remota de las 16 pruebas locales. El [contrato por columna](docs/silver_contract_03.md) detalla los tipos y reglas.
+
+Silver conserva las 863 pólizas sin vehículo, las 825 con varios vehículos y los 155 siniestros aprobados sin pago. Siguen por confirmar la moneda de los importes y la unidad de `commissions.rate`.
+
+### Orden de ejecución de Silver
+
+Con el snapshot Bronze de E02 aprobado, ejecutar el [setup del esquema](notebooks/03_silver_setup.sql) antes de [04_silver_ingestion](notebooks/04_silver_ingestion.py). El notebook 04 hace dos pasadas. [05_silver_validation](notebooks/05_silver_validation.py) realiza la validación independiente. En la misma carpeta de Workspace deben estar el [contrato Bronze](notebooks/00_bronze_contract.py) y los componentes [03_silver_contract](notebooks/03_silver_contract.py) y [03_silver_quality](notebooks/03_silver_quality.py). El setup reproduce el DDL que resolvió `SCHEMA_NOT_FOUND`.
+
 ## Entregable 02 · Primera ingesta Bronze
 
 **PASS en Databricks Free Edition.** Se cargaron 73.434 registros en diez tablas administradas Delta. La validación independiente confirmó cero diferencias respecto de los CSV y cero claves primarias duplicadas. La segunda pasada omitió las diez tablas y todas conservaron la versión 0.

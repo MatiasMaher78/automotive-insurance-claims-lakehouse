@@ -1,11 +1,18 @@
+# Estado vigente · Entregable 03 · PASS
 
-# Estado vigente · Entregable 02 · PASS
+**Silver validado en Databricks Free Edition.** El usuario comunicó la evaluación favorable de ChatGPT Web sobre los resultados reales. El [informe de Silver](docs/silver_review_03.md) contiene las huellas aprobadas de ambas capas y el [contrato](docs/silver_contract_03.md) describe las 55 columnas y sus reglas.
+
+`automotive_insurance.silver` reúne diez tablas administradas Delta, 73.434 registros y diez relaciones verificadas. Se reportaron 60 controles críticos sin incumplimientos, cero diferencias, pérdidas, huérfanos, PK nulas o duplicadas y errores de procedencia. La segunda pasada omitió las diez tablas y mantuvo sus versiones en 0. El notebook 05 validó las diez en modo de lectura. Las huellas de ambas capas se mantuvieron estables en las tres ejecuciones.
+
+El [setup de Silver](notebooks/03_silver_setup.sql) recoge la instrucción manual que resolvió `SCHEMA_NOT_FOUND`. Los tres hallazgos confirmados son 863 pólizas sin vehículo, 825 con más de uno y 155 siniestros aprobados sin pago. La moneda y la unidad de `commissions.rate` siguen abiertas. El alcance actual termina en el cierre de Silver. Una nueva etapa requiere autorización.
+
+## Antecedentes del Entregable 02 · PASS
 
 La ingesta Bronze se ejecutó en Databricks Free Edition con Serverless y Unity Catalog. Los diez CSV de Insurance Sample Database v2 100K Auto pasaron el control SHA-256. El volumen administrado es `automotive_insurance.landing.insurance_source`. El esquema `automotive_insurance.bronze` contiene diez tablas Delta administradas con 73.434 registros.
 
 Se resolvió el rechazo de `errorifexists` con una vista temporal y CTAS exclusivo. La segunda pasada omitió las diez tablas y conservó la versión 0 de cada una. El control independiente devolvió `SNAPSHOT_OK` con cero diferencias de contenido y cero PK duplicadas. Ambas huellas observadas coinciden. Falta la salida de la primera pasada exitosa y su huella. La [bitácora de cierre](reports/bronze_validation_02.md) distingue los resultados reales de los simulados.
 
-El alcance aprobado llega hasta Bronze. El pipeline validado queda como referencia para una etapa posterior. Silver requiere una instrucción nueva. Se conservan los hallazgos del Entregable 01 sobre pólizas con varios vehículos, siniestros aprobados sin pago y franquicias.
+La revisión de E02 fijó Bronze como fuente de solo lectura de E03. Se preservan los hallazgos documentados en E01 sobre la cardinalidad de vehículos, los pagos y las franquicias.
 
 ## Antecedentes del Entregable 01
 
