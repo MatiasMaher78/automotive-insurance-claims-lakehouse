@@ -1,5 +1,23 @@
 # Automotive Insurance Claims Lakehouse
 
+## Entregable 06 · Databricks Jobs & Orchestration · PASS
+
+El Job `automotive_insurance_lakehouse` encadenó cinco tareas bajo demanda en Serverless y terminó en **18m 57s** con estado `Succeeded`. El cotejador confirmó las cinco salidas y las cuatro huellas de E02 a E05. El inventario SQL independiente verificó **31 tablas Managed Delta, 254.323 filas y 31 controles OK**. Las dos pasadas de cada ingesta sumaron 62 omisiones y cero creaciones. La última tarea validó ocho tablas Gold en lectura.
+
+En el laboratorio aislado `automotive_insurance_recovery_test`, `Repair run` recuperó `controlled_failure` y `downstream_validation` sin repetir `start`. El ensayo terminó en `Succeeded` con cero filas escritas. La plantilla preveía cero retries y se observó uno automático en la segunda tarea antes de la reparación. Su causa sigue sin determinar.
+
+- [Evidencia real, tiempos y huellas](docs/orchestration_review_06.md) · [Guía de operación](docs/orchestration_runbook_06.md)
+- [Job principal](jobs/automotive_insurance_lakehouse.json) · [Plantilla de recuperación](jobs/automotive_insurance_recovery_lab.json) · [Sonda aislada](notebooks/13_recovery_probe.py)
+- [Cotejador de salidas e inventario](jobs/check_evidence.py) · [23 pruebas locales específicas](tests/test_orchestration.py) documentadas en la preparación de E06
+
+### Competencias profesionales demostradas
+
+Se establecieron criterios de aceptación para coordinar cinco procesos, evaluar una recuperación selectiva y comunicar una discrepancia de reintentos con su alcance y evidencia.
+
+### Skills técnicas demostradas
+
+Se configuraron dependencias secuenciales en Lakeflow Jobs, cómputo Serverless y parámetros de notebook. Se cotejaron huellas Delta, resultados de calidad y conteos de Unity Catalog con Python y SQL.
+
 ## Entregable 05 · Gold y modelado dimensional · PASS
 
 Databricks validó **8 tablas Managed Delta con 71.060 filas** en `automotive_insurance.gold`. Las tres dimensiones de fecha, plan y póliza reúnen 3.949 filas. Los cinco hechos registran 67.111 facturas, cobros, siniestros, liquidaciones y comisiones en sus respectivos granos. La segunda pasada omitió los ocho destinos y la validación independiente confirmó las ocho tablas en versión 0.

@@ -25,6 +25,9 @@
 *.tar
 *.7z
 *.json
+# E06 - definiciones de Jobs sin datos ni credenciales
+!/jobs/automotive_insurance_lakehouse.json
+!/jobs/automotive_insurance_recovery_lab.json
 *.tmp
 *.temp
 *.bak

@@ -1,4 +1,14 @@
-# Estado vigente · Entregable 05 · PASS
+# Estado vigente · Entregable 06 · PASS
+
+ChatGPT Web aprobó el [cierre de Databricks Jobs & Orchestration](docs/orchestration_review_06.md). `automotive_insurance_lakehouse` terminó `Succeeded` en 18m 57s con cinco tareas secuenciales bajo demanda, Serverless y concurrencia máxima de uno. El cotejo de cinco salidas confirmó las cuatro huellas aprobadas y la conservación de las versiones. El inventario independiente confirmó 31 tablas Managed Delta con 254.323 filas y 31 resultados `OK`.
+
+**Recuperación aislada.** `automotive_insurance_recovery_test` terminó `Succeeded` mediante `Repair run` en 1m 42s acumulados, con cero filas escritas. Solo se repararon `controlled_failure` y `downstream_validation`. `start` mantuvo su resultado inicial.
+
+**Retries.** La tarea central tuvo dos intentos fallidos antes de la reparación. Se observó un retry automático frente a los cero previstos en la [plantilla local](jobs/automotive_insurance_recovery_lab.json). La causa quedó sin confirmar. Los intentos efectivos del principal siguen sin verificar. Las 23 pruebas locales específicas pertenecen al informe previo.
+
+**Alcance aprobado.** Proyecto cerrado hasta E06 inclusive. Una etapa posterior requiere autorización independiente.
+
+## Antecedentes del Entregable 05 · PASS
 
 ChatGPT Web aprobó Gold con las evidencias reales de Databricks y el recálculo de los siete CSV de [12_gold_analytics](notebooks/12_gold_analytics.sql). El [informe E05](docs/gold_review_05.md) reúne la ejecución, la validación y los totales. El [contrato dimensional](docs/gold_contract_05.md) documenta el modelo y los 15 KPI cubiertos por las siete consultas.
 
@@ -9,8 +19,6 @@ E05_FINGERPRINT = 31a7b0adc8cd8e432a32c6cd87461f8c8ae584985618ebf2bb850f49a69d53
 ```
 
 **Interpretación.** La tasa de cobro completo del 91,9282 % usa facturas como denominador. Se analizan por separado los 155 siniestros aprobados sin pago y las 121 liquidaciones registradas por cero. La moneda y la identidad del agente continúan sin confirmar.
-
-**Alcance aprobado.** El proyecto queda cerrado hasta E05 inclusive. E06 requiere autorización independiente.
 
 ## Antecedentes del Entregable 04 · PASS
 

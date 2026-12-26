@@ -1,0 +1,71 @@
+{
+  "name": "automotive_insurance_recovery_lab",
+  "max_concurrent_runs": 1,
+  "queue": {
+    "enabled": false
+  },
+  "timeout_seconds": 2100,
+  "tasks": [
+    {
+      "task_key": "start",
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Shared/automotive_insurance/notebooks/13_recovery_probe",
+        "source": "WORKSPACE",
+        "base_parameters": {
+          "stage": "start"
+        }
+      },
+      "timeout_seconds": 600,
+      "max_retries": 0,
+      "retry_on_timeout": false,
+      "disable_auto_optimization": true
+    },
+    {
+      "task_key": "controlled_failure",
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Shared/automotive_insurance/notebooks/13_recovery_probe",
+        "source": "WORKSPACE",
+        "base_parameters": {
+          "stage": "controlled_failure"
+        }
+      },
+      "timeout_seconds": 600,
+      "max_retries": 0,
+      "retry_on_timeout": false,
+      "disable_auto_optimization": true,
+      "depends_on": [
+        {
+          "task_key": "start"
+        }
+      ]
+    },
+    {
+      "task_key": "downstream_validation",
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Shared/automotive_insurance/notebooks/13_recovery_probe",
+        "source": "WORKSPACE",
+        "base_parameters": {
+          "stage": "downstream_validation"
+        }
+      },
+      "timeout_seconds": 600,
+      "max_retries": 0,
+      "retry_on_timeout": false,
+      "disable_auto_optimization": true,
+      "depends_on": [
+        {
+          "task_key": "controlled_failure"
+        }
+      ]
+    }
+  ],
+  "parameters": [
+    {
+      "name": "inject_failure",
+      "default": "false"
+    }
+  ]
+}

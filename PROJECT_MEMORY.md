@@ -1,3 +1,17 @@
+# Memoria del proyecto · Entregable 06 · PASS
+
+## Cierre de la orquestación
+
+ChatGPT Web aprobó E06 a partir de las evidencias reales de Databricks, la recuperación selectiva y el inventario independiente. El Job `automotive_insurance_lakehouse` se ejecutó bajo demanda con Serverless, tareas secuenciales y máximo de una ejecución simultánea. Las cinco tareas terminaron con éxito en **18m 57s** de duración global. Los tiempos individuales y el detalle de las pasadas están en el [informe de cierre](docs/orchestration_review_06.md).
+
+Los cinco archivos de `reports/e06/principal/` se cotejaron con [check_evidence.py](jobs/check_evidence.py). Las cinco marcas `OUTPUT_MATCH` confirmaron las cuatro huellas aprobadas. Hubo cero altas, 62 omisiones en dos pasadas y una validación independiente sobre las ocho tablas Gold. El inventario real confirmó 31 resultados `OK` en objetos Managed Delta, con 73.434 filas en Bronze, 73.434 en Silver, 36.395 en Reconciliation y 71.060 en Gold. Total físico único de 254.323 filas. Las salidas completas se conservan fuera del historial Git.
+
+## Recuperación y observación de retries
+
+El laboratorio remoto `automotive_insurance_recovery_test` provocó `E06_INTENTIONAL_FAILURE`. Se observaron dos intentos fallidos de `controlled_failure`, uno inicial y un retry automático. `downstream_validation` quedó bloqueada por dependencia. El fallo se registró a 1m 26s. Con `inject_failure=false`, `Repair run` ejecutó las tareas segunda y tercera, conservó el éxito inicial de `start` y terminó en `Succeeded` con 1m 42s acumulados y cero filas escritas.
+
+La plantilla `automotive_insurance_recovery_lab` prevé cero reintentos en los tres nodos. El origen de la discrepancia sigue sin determinar. En el principal se previeron cero retries para las cuatro ingestas y uno posible en `final_validation`. El número efectivo de intentos del principal queda sin verificar. Las pasadas internas se conservan como control de idempotencia. Las 23 pruebas locales específicas corresponden al informe previo.
+
 # Memoria del proyecto · Entregable 05 · PASS
 
 ## Decisión de cierre de Gold
