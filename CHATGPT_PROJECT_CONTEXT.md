@@ -1,4 +1,18 @@
-# Estado vigente · Entregable 04 · PASS
+# Estado vigente · Entregable 05 · PASS
+
+ChatGPT Web aprobó Gold con las evidencias reales de Databricks y el recálculo de los siete CSV de [12_gold_analytics](notebooks/12_gold_analytics.sql). El [informe E05](docs/gold_review_05.md) reúne la ejecución, la validación y los totales. El [contrato dimensional](docs/gold_contract_05.md) documenta el modelo y los 15 KPI cubiertos por las siete consultas.
+
+**Corte aprobado.** `automotive_insurance.gold` contiene ocho tablas Managed Delta con 71.060 filas, 3.949 en tres dimensiones y 67.111 en cinco hechos. El calendario va del 2023-01-01 al 2026-06-30. Se comprobaron diez roles temporales y siete sumas de control. Ocho creaciones, ocho omisiones en la segunda pasada y ocho validaciones independientes. Todas las tablas conservaron la versión 0.
+
+```text
+E05_FINGERPRINT = 31a7b0adc8cd8e432a32c6cd87461f8c8ae584985618ebf2bb850f49a69d5395
+```
+
+**Interpretación.** La tasa de cobro completo del 91,9282 % usa facturas como denominador. Se analizan por separado los 155 siniestros aprobados sin pago y las 121 liquidaciones registradas por cero. La moneda y la identidad del agente continúan sin confirmar.
+
+**Alcance aprobado.** El proyecto queda cerrado hasta E05 inclusive. E06 requiere autorización independiente.
+
+## Antecedentes del Entregable 04 · PASS
 
 ChatGPT Web aprobó el cierre de Financial Reconciliation sobre evidencia real de Databricks. El [informe de E04](docs/financial_review_04.md) conserva las huellas de Silver y conciliación, los resultados por estado, los siete importes y el historial. El [contrato financiero](docs/financial_contract_04.md) fija claves, fórmulas, limitaciones y reglas de comparación.
 
@@ -6,7 +20,7 @@ ChatGPT Web aprobó el cierre de Financial Reconciliation sobre evidencia real d
 
 **Decisiones vigentes.** Cobros e indemnizaciones se agrupan por su propia cabecera. Se conservan 2.670 facturas sin pago y 155 siniestros aprobados sin movimiento. Hay 121 movimientos de pago por cero. El importe aprobado ya contempla la franquicia. La tasa `commissions.rate` se interpreta como porcentaje del cobro asociado únicamente bajo la regla publicada para este dataset. El redondeo alteró el valor teórico en 1.694 casos y los 2.667 importes registrados coincidieron con el esperado a escala dos.
 
-**Límites.** Moneda desconocida e identidad del vendedor no evaluable en las 2.667 comisiones. Se conserva el estado original de comisiones pagadas y pendientes. El alcance aprobado termina en E04. Una etapa posterior requiere autorización explícita.
+**Límites.** Moneda desconocida e identidad del vendedor no evaluable en las 2.667 comisiones. Se conserva el estado original de comisiones pagadas y pendientes.
 
 ## Antecedentes del Entregable 03 · PASS
 

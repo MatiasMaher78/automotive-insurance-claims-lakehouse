@@ -1,3 +1,23 @@
+# Memoria del proyecto · Entregable 05 · PASS
+
+## Decisión de cierre de Gold
+
+ChatGPT Web aprobó Gold & Dimensional Modeling tras examinar las evidencias reales de Databricks y los siete CSV de `12_gold_analytics`. El modelo parte del cierre financiero en `ffe431e`. En `automotive_insurance.gold` se validaron tres dimensiones con 3.949 filas y cinco hechos con 67.111 filas. Las ocho tablas Managed Delta suman 71.060 filas. Los diez roles temporales cubren del 2023-01-01 al 2026-06-30 y se conservaron las siete sumas financieras.
+
+El notebook 10 creó ocho destinos en la primera pasada y omitió los ocho en la segunda. Se registró `E05_IDEMPOTENCY_OK 8 SKIPPED | 0 cambios de versión`. El notebook 11 confirmó `E05_VALIDATION_OK 8 VALIDATED`. Cada tabla conservó la versión Delta 0.
+
+```text
+E05_FINGERPRINT = 31a7b0adc8cd8e432a32c6cd87461f8c8ae584985618ebf2bb850f49a69d5395
+```
+
+## Decisiones de medición
+
+- El [contrato dimensional](docs/gold_contract_05.md) conserva el grano de los documentos y los movimientos. La tasa por cantidad se calcula sobre 33.078 facturas emitidas. Las 30.408 con cobro completo representan el 91,9282 %. Las 2.670 sin pago requieren datos de corte y vencimiento para evaluar mora.
+- De 650 siniestros, 463 están aprobados, 113 denegados y 74 en revisión. Los 155 aprobados sin pago se distinguen de las 121 liquidaciones en cero incluidas en los 308 movimientos.
+- Las 2.667 comisiones comprenden 2.457 pagadas y 210 pendientes. La moneda sigue abierta y la identidad del agente queda sin evaluar.
+
+El [informe de cierre E05](docs/gold_review_05.md) conserva los resultados de las siete consultas, los 15 KPI cubiertos y la evidencia local previa de 22 pruebas Gold dentro de 62 totales. El cierre se documentó con los resultados aportados y la revisión estática de los archivos.
+
 # Memoria del proyecto · Entregable 04 · PASS
 
 ## Cierre de la conciliación financiera

@@ -1,5 +1,23 @@
 # Automotive Insurance Claims Lakehouse
 
+## Entregable 05 · Gold y modelado dimensional · PASS
+
+Databricks validó **8 tablas Managed Delta con 71.060 filas** en `automotive_insurance.gold`. Las tres dimensiones de fecha, plan y póliza reúnen 3.949 filas. Los cinco hechos registran 67.111 facturas, cobros, siniestros, liquidaciones y comisiones en sus respectivos granos. La segunda pasada omitió los ocho destinos y la validación independiente confirmó las ocho tablas en versión 0.
+
+ChatGPT Web inspeccionó los siete CSV de resultados y confirmó los totales de las consultas que cubren los 15 KPI. De 33.078 facturas, 30.408 se cobraron por completo (91,9282 % por cantidad). Entre los 463 siniestros aprobados, 155 carecen de pago asociado. Las 308 liquidaciones incluyen 121 movimientos por cero. La moneda sigue sin confirmar y la identidad del agente queda sin evaluar.
+
+- [Cierre y huella Gold](docs/gold_review_05.md) · [Diagrama, contrato y diccionario de KPI](docs/gold_contract_05.md) · [Siete consultas de análisis](notebooks/12_gold_analytics.sql)
+- [Esquema](notebooks/09_gold_setup.sql) · [Modelo](notebooks/09_gold_model.py) · [Controles](notebooks/09_gold_controls.py) · [Publicación](notebooks/10_gold_ingestion.py) · [Validación independiente](notebooks/11_gold_validation.py)
+- [22 pruebas específicas](tests/test_gold.py) incluidas en las 62 de la suite local del informe previo · [Contraste del corte](tests/check_gold_snapshot.py)
+
+### Competencias profesionales demostradas
+
+Se definieron criterios comunes para medir documentos y movimientos, se conciliaron los totales por proceso y se documentaron las diferencias entre fecha de emisión, cobro, denuncia y liquidación.
+
+### Skills técnicas demostradas
+
+El modelo usa dimensiones compartidas y diez roles de fecha sobre un calendario del 2023-01-01 al 2026-06-30. Spark SQL agrega por proceso antes de relacionar los cinco planes. Los controles PySpark verifican siete sumas financieras, procedencia e idempotencia mediante el historial Delta.
+
 ## Entregable 04 · Conciliación financiera · PASS
 
 Databricks validó **36.395 registros** en tres tablas Delta administradas de `automotive_insurance.reconciliation`. Se conservaron las siete sumas de control, se verificaron diez relaciones sin referencias huérfanas y se reportaron cero advertencias financieras o temporales. La segunda pasada omitió las tres tablas. Las tres conservaron la versión 0 y la comprobación independiente validó su contenido.
