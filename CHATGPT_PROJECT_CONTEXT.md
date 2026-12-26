@@ -1,10 +1,20 @@
-# Estado vigente · Entregable 03 · PASS
+# Estado vigente · Entregable 04 · PASS
+
+ChatGPT Web aprobó el cierre de Financial Reconciliation sobre evidencia real de Databricks. El [informe de E04](docs/financial_review_04.md) conserva las huellas de Silver y conciliación, los resultados por estado, los siete importes y el historial. El [contrato financiero](docs/financial_contract_04.md) fija claves, fórmulas, limitaciones y reglas de comparación.
+
+**Destino validado.** En `automotive_insurance.reconciliation` hay tres tablas Delta administradas a versión 0. Las 33.078 facturas, 650 siniestros y 2.667 comisiones suman 36.395 registros. Confirmados siete controles de conservación, diez relaciones sin huérfanos y cero advertencias financieras o temporales. La segunda pasada validó los tres destinos existentes y omitió su escritura. El notebook 08 validó los tres en modo de lectura. Cada huella se mantuvo igual durante las tres ejecuciones.
+
+**Decisiones vigentes.** Cobros e indemnizaciones se agrupan por su propia cabecera. Se conservan 2.670 facturas sin pago y 155 siniestros aprobados sin movimiento. Hay 121 movimientos de pago por cero. El importe aprobado ya contempla la franquicia. La tasa `commissions.rate` se interpreta como porcentaje del cobro asociado únicamente bajo la regla publicada para este dataset. El redondeo alteró el valor teórico en 1.694 casos y los 2.667 importes registrados coincidieron con el esperado a escala dos.
+
+**Límites.** Moneda desconocida e identidad del vendedor no evaluable en las 2.667 comisiones. Se conserva el estado original de comisiones pagadas y pendientes. El alcance aprobado termina en E04. Una etapa posterior requiere autorización explícita.
+
+## Antecedentes del Entregable 03 · PASS
 
 **Silver validado en Databricks Free Edition.** El usuario comunicó la evaluación favorable de ChatGPT Web sobre los resultados reales. El [informe de Silver](docs/silver_review_03.md) contiene las huellas aprobadas de ambas capas y el [contrato](docs/silver_contract_03.md) describe las 55 columnas y sus reglas.
 
 `automotive_insurance.silver` reúne diez tablas administradas Delta, 73.434 registros y diez relaciones verificadas. Se reportaron 60 controles críticos sin incumplimientos, cero diferencias, pérdidas, huérfanos, PK nulas o duplicadas y errores de procedencia. La segunda pasada omitió las diez tablas y mantuvo sus versiones en 0. El notebook 05 validó las diez en modo de lectura. Las huellas de ambas capas se mantuvieron estables en las tres ejecuciones.
 
-El [setup de Silver](notebooks/03_silver_setup.sql) recoge la instrucción manual que resolvió `SCHEMA_NOT_FOUND`. Los tres hallazgos confirmados son 863 pólizas sin vehículo, 825 con más de uno y 155 siniestros aprobados sin pago. La moneda y la unidad de `commissions.rate` siguen abiertas. El alcance actual termina en el cierre de Silver. Una nueva etapa requiere autorización.
+El [setup de Silver](notebooks/03_silver_setup.sql) conserva el paso que resolvió `SCHEMA_NOT_FOUND`. En E03 se confirmaron 863 pólizas sin vehículo, 825 con varios y 155 siniestros aprobados sin pago. El cierre E04 resolvió la interpretación de la tasa para la selección sintética.
 
 ## Antecedentes del Entregable 02 · PASS
 

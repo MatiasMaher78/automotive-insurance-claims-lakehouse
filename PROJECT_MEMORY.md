@@ -1,3 +1,21 @@
+# Memoria del proyecto · Entregable 04 · PASS
+
+## Cierre de la conciliación financiera
+
+ChatGPT Web aprobó las evidencias reales de Databricks aportadas por el responsable. Sobre la selección Silver de `0fccff0`, el esquema `automotive_insurance.reconciliation` recibió tres tablas administradas Delta. Se conciliaron 33.078 facturas, 650 siniestros y 2.667 comisiones. Las siete sumas coinciden con Silver. Las diez relaciones pasaron sin huérfanos. Los controles financieros y temporales comunicados reportaron cero advertencias.
+
+La primera pasada creó las tres tablas. La segunda las omitió sin cambios de versión. El notebook 08 validó los tres resultados en modo de lectura. Las tablas conservaron versión 0 y `CREATE TABLE AS SELECT` como última operación. Las huellas de Silver y de conciliación se mantuvieron estables en ambas pasadas y en 08. El [informe de cierre E04](docs/financial_review_04.md) contiene los valores, estados y límites de la evidencia.
+
+## Reglas preservadas
+
+- Se agregaron cobros por factura e indemnizaciones por siniestro antes de unirlos. Los 155 aprobados sin pago incluyen 47 con aprobación cero. Otros 121 tienen un movimiento por importe cero. Los 308 pagos coincidentes se cotejaron directamente con el aprobado. La franquicia ya está contemplada.
+- La tasa de `commissions.rate` expresa puntos porcentuales aplicados al cobro vinculado en este conjunto sintético. Al redondear el cálculo individual a escala dos cambió el valor numérico en 1.694 casos. El indicador `COMMISSION_SCALE_CHANGED` describe ese cambio. Los 2.667 importes registrados coincidieron con el valor esperado.
+- Se mantiene la moneda sin especificar. La verificación de identidad del agente queda fuera de la evidencia disponible para las 2.667 comisiones. El [contrato](docs/financial_contract_04.md) distingue las reglas del proveedor y las decisiones del proyecto.
+
+## Evidencia local de E04
+
+Las 20 pruebas locales se dividen en trece casos sintéticos de reglas financieras y siete pruebas con dobles de publicación. El cotejo adicional con los archivos preparados de E01 sirvió como referencia de cardinalidad, importes y sensibilidad al redondeo. La evidencia de Unity Catalog e historial Delta procede del workspace. Se conserva el cierre histórico de Silver a continuación.
+
 # Memoria del proyecto · Entregable 03 · PASS
 
 ## Ejecución real y decisión de cierre
@@ -8,7 +26,7 @@ La primera ejecución encontró `SCHEMA_NOT_FOUND`. Se creó manualmente el esqu
 
 El [informe de cierre](docs/silver_review_03.md) registra las huellas y la procedencia de la evidencia. Las 16 pruebas locales cubren el contrato y las decisiones con la biblioteca estándar. Los controles de calidad sobre tablas reales se ejecutaron en Databricks.
 
-Se preservaron 863 pólizas sin vehículo, 825 con varios y 155 siniestros aprobados sin pago. Falta confirmar la moneda y la unidad de `commissions.rate`. La referencia Git anterior es `c9b133f` para Bronze.
+Al cierre de E03 quedaron documentadas 863 pólizas sin vehículo, 825 con varios y 155 siniestros aprobados sin pago. E04 resolvió la interpretación porcentual de `commissions.rate` dentro de la base sintética y mantiene abierta la moneda. La referencia anterior de Bronze es `c9b133f`.
 
 # Memoria del proyecto · Entregable 02 · PASS
 

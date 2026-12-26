@@ -1,12 +1,36 @@
 # Automotive Insurance Claims Lakehouse
 
+## Entregable 04 · Conciliación financiera · PASS
+
+Databricks validó **36.395 registros** en tres tablas Delta administradas de `automotive_insurance.reconciliation`. Se conservaron las siete sumas de control, se verificaron diez relaciones sin referencias huérfanas y se reportaron cero advertencias financieras o temporales. La segunda pasada omitió las tres tablas. Las tres conservaron la versión 0 y la comprobación independiente validó su contenido.
+
+| Tabla | Una fila por | Resultado de la ejecución |
+|---|---|---|
+| `invoice_reconciliation` | Factura | 33.078 facturas, 30.408 con cobro completo y 2.670 sin pago vinculado |
+| `claim_reconciliation` | Siniestro | 650 siniestros, 308 pagos iguales al aprobado y 155 aprobados sin movimiento |
+| `commission_reconciliation` | Comisión | 2.667 comisiones con póliza e importe coincidentes, incluidas las 210 pendientes |
+
+En 1.694 comisiones, el importe teórico cambió al redondearlo a dos decimales. El importe registrado coincide con el esperado en las 2.667. El conjunto permite verificar la tasa en puntos porcentuales del cobro vinculado. Quedan sin confirmar la moneda y la identidad del agente.
+
+- [Informe de cierre, huellas y controles](docs/financial_review_04.md) · [Contrato financiero y esquemas](docs/financial_contract_04.md)
+- [Setup SQL](notebooks/06_reconciliation_setup.sql) → [07 · publicación](notebooks/07_reconciliation_ingestion.py) → [08 · validación de solo lectura](notebooks/08_reconciliation_validation.py)
+- [Consultas Spark SQL](notebooks/06_reconciliation_queries.py) · [Controles PySpark](notebooks/06_reconciliation_controls.py) · [Regresión local](tests/test_reconciliation.py)
+
+### Competencias profesionales demostradas
+
+La conciliación preserva el grano de cada documento para evitar duplicaciones, distingue la ausencia de pago de un movimiento por cero y separa excepciones de negocio de fallos de proceso. El informe explica hasta dónde llegan las conclusiones sobre mora, indemnizaciones y liquidaciones a agentes.
+
+### Habilidades técnicas demostradas
+
+Se aplicaron agregaciones previas a los joins, ventanas por pago, cálculos `DECIMAL` y redondeo por comisión. La publicación exclusiva por CTAS se verificó en Serverless con huellas de snapshot, comparación multiconjunto en ambos sentidos y control de versiones Delta. Las 20 pruebas locales de E04 cubren casos sintéticos y fallos simulados.
+
 ## Entregable 03 · Silver y calidad de datos · PASS
 
 La ejecución real en Databricks Free Edition validó 10 tablas Delta administradas en `automotive_insurance.silver`. Se conservaron las 73.434 filas, las 55 columnas de negocio y los tres metadatos de origen por tabla. Los 60 controles críticos reportados y las 10 relaciones pasaron sin incumplimientos. La comparación independiente encontró cero diferencias de contenido.
 
 La primera pasada creó diez tablas. La segunda omitió las diez y mantuvo la versión 0 de cada una. La validación de solo lectura confirmó el mismo estado. El [informe de cierre](docs/silver_review_03.md) reúne las dos huellas observadas en las tres ejecuciones y distingue la evidencia remota de las 16 pruebas locales. El [contrato por columna](docs/silver_contract_03.md) detalla los tipos y reglas.
 
-Silver conserva las 863 pólizas sin vehículo, las 825 con varios vehículos y los 155 siniestros aprobados sin pago. Siguen por confirmar la moneda de los importes y la unidad de `commissions.rate`.
+Al cierre de E03 se preservaron las pólizas sin vehículo, las que tienen varios y los 155 siniestros aprobados sin pago. E04 confirmó el uso porcentual de `commissions.rate` en la regla del proveedor. La moneda sigue abierta.
 
 ### Orden de ejecución de Silver
 
