@@ -1,12 +1,20 @@
-# Estado vigente · Entregable 06 · PASS
+# Estado vigente · E07 · Preparado para revisión de ChatGPT Web
+
+**Último cierre aprobado · E06.** Se trabajó en `main` sobre `9ebe403`. El [informe técnico E07](docs/testing_review_07.md) documenta el diseño de testing y la [configuración de CI](.github/workflows/ci.yml). La decisión de aceptación de E07 y la primera ejecución de GitHub Actions quedan pendientes.
+
+**Resultados locales.** Pasaron las 85 pruebas originales juntas. De ellas, 84 son portables y una de Silver contrasta el corte local. Las 84 más 35 controles nuevos dan 119 pruebas aprobadas en la copia limpia sin omisiones. El [control local de Silver](tests/check_silver_snapshot.py) pasó por separado. También se verificaron localmente los perfiles de conciliación y Gold sobre los archivos preparados.
+
+**Límites de la evidencia.** La verificación de sintaxis, los dobles de Spark y las pruebas SQLite aportan evidencia local. La ejecución previa de Databricks sigue documentada en los informes E02–E06. E07 cotejó las cuatro huellas guardadas y preservó las definiciones existentes. La discrepancia histórica sobre el reintento del laboratorio permanece documentada.
+
+**Punto de continuación.** Revisar el ZIP de E07 y la matriz de criterios. Cualquier commit, push o publicación requiere autorización. El workflow se limita a verificaciones. Las modificaciones de Databricks se rigen por el procedimiento manual propuesto y requieren autorización independiente.
+
+## Antecedentes del Entregable 06 · PASS
 
 ChatGPT Web aprobó el [cierre de Databricks Jobs & Orchestration](docs/orchestration_review_06.md). `automotive_insurance_lakehouse` terminó `Succeeded` en 18m 57s con cinco tareas secuenciales bajo demanda, Serverless y concurrencia máxima de uno. El cotejo de cinco salidas confirmó las cuatro huellas aprobadas y la conservación de las versiones. El inventario independiente confirmó 31 tablas Managed Delta con 254.323 filas y 31 resultados `OK`.
 
 **Recuperación aislada.** `automotive_insurance_recovery_test` terminó `Succeeded` mediante `Repair run` en 1m 42s acumulados, con cero filas escritas. Solo se repararon `controlled_failure` y `downstream_validation`. `start` mantuvo su resultado inicial.
 
 **Retries.** La tarea central tuvo dos intentos fallidos antes de la reparación. Se observó un retry automático frente a los cero previstos en la [plantilla local](jobs/automotive_insurance_recovery_lab.json). La causa quedó sin confirmar. Los intentos efectivos del principal siguen sin verificar. Las 23 pruebas locales específicas pertenecen al informe previo.
-
-**Alcance aprobado.** Proyecto cerrado hasta E06 inclusive. Una etapa posterior requiere autorización independiente.
 
 ## Antecedentes del Entregable 05 · PASS
 

@@ -1,5 +1,36 @@
 # Automotive Insurance Claims Lakehouse
 
+## E07 · Testing, integración continua y reproducibilidad
+
+**Revisión local completada. GitHub Actions pendiente.** Desde una copia limpia con Python 3.13.4 y dependencias instaladas sin índice de paquetes, **119 pruebas pasaron**. En la copia autorizada se ejecutó por separado el control de Silver que comprueba los diez CSV y el manifiesto de E01. El [informe E07](docs/testing_review_07.md) explica cómo las 85 pruebas originales se distribuyen entre las 84 portables, el control local y los 35 casos nuevos.
+
+### Ejecutar los controles portables
+
+Desde la raíz del repositorio con Git y CPython 3.13.4, en PowerShell:
+
+```powershell
+python -m venv .venv-e07
+$py = ".\.venv-e07\Scripts\python.exe"
+& $py -I -B -X utf8 tools/check_repository.py
+& $py -m pip install --require-hashes --only-binary=:all: -r requirements-test.txt
+& $py -m pip check
+& $py -B -X utf8 -m pytest -q -ra
+```
+
+El [workflow](.github/workflows/ci.yml) prepara el entorno y ejecuta las verificaciones en cada push, pull request o lanzamiento manual autorizado. Las pruebas usan dobles de componentes, SQLite en memoria y fixtures sintéticos. La validación incluye la compilación de notebooks, la lectura de SQL y los dos contratos JSON de Jobs. La primera ejecución en un runner de GitHub sigue pendiente.
+
+- [Reproducción en Windows y Linux](docs/testing_review_07.md#reproducción-desde-la-raíz) · [Dependencias fijadas](requirements-test.txt) · [Pruebas de activos](tests/test_ci_assets.py)
+- [Controles locales con los CSV](docs/testing_review_07.md#controles-optativos-con-el-corte-local) · [Control de privacidad](tools/check_repository.py)
+- [Procedimiento manual de actualización en Databricks](docs/testing_review_07.md#actualización-controlada-de-databricks)
+
+### Competencias profesionales
+
+Clasificar evidencia por entorno y riesgo, conservar los controles del corte y fijar criterios de aceptación y reversión para las revisiones de código.
+
+### Skills técnicas
+
+Pytest, unittest, entornos virtuales, instalación por hashes, GitHub Actions, análisis estático de notebooks y validación de JSON y dependencias.
+
 ## Entregable 06 · Databricks Jobs & Orchestration · PASS
 
 El Job `automotive_insurance_lakehouse` encadenó cinco tareas bajo demanda en Serverless y terminó en **18m 57s** con estado `Succeeded`. El cotejador confirmó las cinco salidas y las cuatro huellas de E02 a E05. El inventario SQL independiente verificó **31 tablas Managed Delta, 254.323 filas y 31 controles OK**. Las dos pasadas de cada ingesta sumaron 62 omisiones y cero creaciones. La última tarea validó ocho tablas Gold en lectura.

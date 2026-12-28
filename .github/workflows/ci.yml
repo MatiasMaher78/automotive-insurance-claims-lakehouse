@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    steps:
+      - name: Obtener la revisión
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Preparar Python
+        uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
+        with:
+          python-version: "3.13.4"
+
+      - name: Revisar el contenido del repositorio
+        run: python -I -B -X utf8 tools/check_repository.py
+
+      - name: Instalar dependencias fijadas
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r requirements-test.txt
+
+      - name: Comprobar el entorno
+        run: python -m pip check
+
+      - name: Ejecutar pytest, sintaxis de notebooks y contratos de Jobs
+        run: python -B -X utf8 -m pytest -q -ra

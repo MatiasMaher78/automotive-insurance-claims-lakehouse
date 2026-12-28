@@ -1,0 +1,11 @@
+# Python 3.13.4, instalación mínima para CI y pruebas locales.
+# Dependencias directas. Los hashes corresponden a wheels universales de PyPI.
+pytest==9.0.2 --hash=sha256:711ffd45bf766d5264d487b917733b453d917afd2b0ad65223959f59089f875b
+sqlglot==30.0.0 --hash=sha256:07d5b181b4cc5172a9ca80c01432481fcd25e7bf4e04df6e4edbc39bcf593d70
+
+# Dependencias transitivas de pytest. Colorama solo aplica a Windows.
+iniconfig==2.3.0 --hash=sha256:f631c04d2c48c52b84d0d0549c99ff3859c98df65b3101406327ecc7d53fbf12
+packaging==26.0 --hash=sha256:b36f1fef9334a5588b4166f8bcd26a14e521f2b55e6b9de3aaa80d3ff7a37529
+pluggy==1.6.0 --hash=sha256:e920276dd6813095e9377c0bc5566d94c932c33b27a3e3945d8389c374dd4746
+pygments==2.19.2 --hash=sha256:86540386c03d588bb81d44bc3928634ff26449851e99741617ecb9037ee5ec0b
+colorama==0.4.6 ; sys_platform == "win32" --hash=sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6

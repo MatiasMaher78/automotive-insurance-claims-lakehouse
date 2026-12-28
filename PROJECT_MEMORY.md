@@ -1,3 +1,17 @@
+# Memoria del proyecto · E07 · Validación local completada y CI remota pendiente
+
+## Decisiones de testing y reproducibilidad
+
+Partimos de `main` en `9ebe403`, cierre de E06. Las **85 pruebas originales** se ejecutaron juntas y pasaron en 4,48 s. Se trasladó el método de integración con los diez CSV a [check_silver_snapshot.py](tests/check_silver_snapshot.py). Esta selección por archivo permite que CI recoja cada caso portable y que la invocación explícita de Silver exija todos los insumos. Se comparten los mismos validadores de Silver en ambas suites.
+
+El [informe E07](docs/testing_review_07.md) registra **119 pruebas portables** (84 heredadas y 35 nuevas) aprobadas en una copia limpia con Python 3.13.4, 2,07 s y cero omisiones. El caso de Silver pasó por separado en 2,82 s y finalizaron los contrastes locales de E04 y E05. Los datos del corte y las evidencias depuradas del run E06 siguen en la copia privada.
+
+Se fijaron dependencias y SHA-256 en [requirements-test.txt](requirements-test.txt). El [workflow de CI](.github/workflows/ci.yml) usa `contents: read` y las acciones oficiales ancladas por commit. El bloque literal de instalación conserva exactamente el comando original. Las alertas preliminares del detector sobre sitios públicos de documentación se resolvieron acotando las excepciones. El control de rutas considera también archivos versionados que podrían haber sido forzados en Git.
+
+## Integridad y decisión pendiente
+
+Coinciden con `9ebe403` los notebooks, definiciones de Jobs, cotejador e informes anteriores. Las cuatro referencias del [cierre E06](docs/orchestration_review_06.md) se verificaron en local. El último inventario remoto corresponde a E06. El procedimiento de actualización de E07 es manual y requiere autorización. Quedan pendientes la revisión por ChatGPT Web, la autorización para publicar y la ejecución real de GitHub Actions.
+
 # Memoria del proyecto · Entregable 06 · PASS
 
 ## Cierre de la orquestación

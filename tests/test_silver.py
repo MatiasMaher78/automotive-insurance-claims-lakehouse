@@ -1,8 +1,5 @@
 """Pruebas de Bronze a Silver con la biblioteca estándar. No ejecutan Spark."""
 import ast
-import csv
-import hashlib
-import json
 import re
 import unittest
 from contextlib import redirect_stdout
@@ -71,7 +68,7 @@ def reference_cast(value, kind):
         return None
 
 
-class LocalSilver(unittest.TestCase):
+class SilverFixture(unittest.TestCase):
     def setUp(self):
         self.env = shared_environment()
         self.log = StringIO()
@@ -83,33 +80,12 @@ class LocalSilver(unittest.TestCase):
         typed = reference_cast(value, kind)
         return self.env["bad_value"](table, column, kind, Scalar(value), Scalar(typed)).value
 
+
+class LocalSilver(SilverFixture):
     def test_contract_and_e02_reference(self):
         self.env["check_contract"]()
         report = (ROOT / "reports/bronze_validation_02.md").read_text(encoding="utf8")
         self.assertIn(self.env["APPROVED_BRONZE"], report)
-
-    def test_prepared_contract_integration(self):
-        summary = ROOT / "reports/insurance_v2_100k.json"
-        if not summary.exists():
-            self.skipTest("Control opcional con archivos locales de E01 ausentes")
-        self.assertEqual(hashlib.sha256(summary.read_bytes()).hexdigest(), self.env["REPORT_SHA256"])
-        expected = json.loads(summary.read_bytes())["output_tables"]
-        for t, spec in expected.items():
-            self.assertEqual(spec["schema"], self.env["SCHEMAS"][t])
-            self.assertEqual(spec["foreign_keys"], self.env["REFERENCES"][t])
-            path = ROOT / "data/prepared/insurance_v2_100k_auto" / (t + ".csv")
-            self.assertEqual(hashlib.sha256(path.read_bytes()).hexdigest(), self.env["FILES"][t]["sha256"])
-            with path.open(encoding="utf8", newline="") as stream:
-                reader = csv.reader(stream, strict=True)
-                self.assertEqual(next(reader), list(spec["schema"]))
-                rows = list(reader)
-                self.assertEqual(len(rows), spec["rows"])
-                self.assertEqual(self.env["rows_digest"](rows), self.env["ROW_DIGESTS"][t])
-                for row in rows:
-                    for raw, (column, kind) in zip(row, spec["schema"].items(), strict=True):
-                        if self.invalid(raw, kind, t, column):
-                            self.fail(f"Formato incompatible en {t}.{column}")
-
 
     def test_cast_and_invalid_calendar(self):
         for value, kind in [("2024-02-29", "DATE"), ("15", "INT"), ("9223372036854775807", "BIGINT"),
