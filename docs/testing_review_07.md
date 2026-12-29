@@ -1,8 +1,25 @@
 # E07 · Testing, integración continua y reproducibilidad
 
-**Listo para revisión de ChatGPT Web. GitHub Actions pendiente de autorización y ejecución real.** El corte E06 sigue aprobado. El Job `checks` de [CI](../.github/workflows/ci.yml) está configurado para push, pull requests y solicitudes manuales. La validación de E07 se realizó en local.
+**PASS · E07 aprobado por ChatGPT Web.** El [workflow de CI](../.github/workflows/ci.yml) finalizó correctamente en GitHub Actions para `332b019`. La suite portable aprobó **119 pruebas en 0,92 s** y la auditoría automática revisó **53 archivos con cero alertas**. La aprobación se apoya en la revisión independiente de los logs del runner y en la evidencia local anterior.
 
-[Resultados](#resultados-observados) · [Cobertura funcional](#cobertura-funcional) · [Reproducción](#reproducción-desde-la-raíz) · [Actualización controlada](#actualización-controlada-de-databricks) · [Criterios de aceptación](#criterios-de-aceptación)
+[Ejecución remota](#ejecución-real-en-github-actions) · [Resultados](#resultados-observados) · [Cobertura funcional](#cobertura-funcional) · [Reproducción](#reproducción-desde-la-raíz) · [Actualización controlada](#actualización-controlada-de-databricks) · [Criterios de aceptación](#criterios-de-aceptación)
+
+## Ejecución real en GitHub Actions
+
+**PASS · CI hospedada, evento `push` de `main` en `332b019`.** ChatGPT Web verificó los logs de forma independiente y aprobó el cierre. Durante la revisión documental de E08 se contrastaron el run asociado a ese commit, el historial de pasos y el log accesible de `checks` mediante consultas de lectura a GitHub. Se utilizaron solo resultados agregados.
+
+| Evidencia del run | Resultado observado |
+|---|---|
+| Revisión y workflow | `332b019` · [CI](../.github/workflows/ci.yml) · `checks` |
+| Entorno hospedado | Ubuntu 24.04 · Python 3.13.4 |
+| Auditoría del árbol de E07 | 53 archivos revisados y 0 alertas |
+| Instalación y compatibilidad | Instalación con hashes y `pip check` satisfactorios |
+| Suite portable | **119 passed in 0.92s** |
+| Cierre | `success` en los diez pasos del historial, incluidos los internos de preparación y limpieza |
+
+Los **0,92 segundos** corresponden al tiempo informado por pytest. Los seis pasos del YAML y los diez estados del historial describen niveles distintos. En un repositorio autorizado se puede localizar la evidencia en **Actions → CI**, filtrando por `main` y el commit indicado. El informe conserva el vínculo entre revisión y resultado, sin copiar logs privados ni identificadores de ejecución.
+
+La suite de CI cubre la validación estática de los notebooks y de los JSON, los componentes simulados y los contratos de negocio. El control que lee los diez CSV permanece separado en la copia local autorizada. El resultado del evento `push` cierra el criterio de ejecución remota de CI. Los eventos `pull_request` y `workflow_dispatch` están definidos y carecen de evidencia propia en este cierre. Las últimas pruebas de Jobs en Databricks corresponden a E06.
 
 ## Punto de partida
 
@@ -20,8 +37,8 @@ El inventario anterior contenía cuatro casos Bronze, dieciséis Silver, veinte 
 | Contrastes locales de E04 y E05 | Ambos terminaron con código 0 | Tres conciliaciones en memoria y las siete consultas de Gold con el adaptador SQLite. El detalle se mantuvo local |
 | Copia limpia y segundo entorno virtual | **119 aprobadas en 2,07 s** | Cero fallos, omisiones o deselecciones. Instalación offline con hashes, `pip check` correcto y 52 archivos sin alertas |
 | Lectura estática del workflow | YAML válido y seis pasos cotejados localmente | Eventos, permiso de lectura, referencias a acciones, versión de Python y comandos de los cuatro pasos ejecutables |
-| GitHub Actions | **Pendiente** | Requiere autorización, publicación de la revisión y evidencia del runner hospedado |
-| Databricks | Evidencia histórica E02–E06 | Las ejecuciones reales y Repair run pertenecen a los cierres previos. E07 trabajó localmente |
+| GitHub Actions | **PASS remoto** | `push` en `332b019`, Ubuntu 24.04 y Python 3.13.4. Los 119 casos portables pasaron en 0,92 s y el control de 53 archivos registró 0 alertas |
+| Databricks | Evidencia histórica E02–E06 | Las ejecuciones reales y Repair run pertenecen a los cierres previos. E07 validó la integración continua en GitHub y las pruebas de desarrollo en local |
 
 La cuenta portable se obtiene con **85 − 1 + 35 = 119**. Las 84 pruebas heredadas que usan solo código público continúan en la colección normal. El caso número 85 de la línea base pasó a [check_silver_snapshot.py](../tests/check_silver_snapshot.py), con preparación y validadores comunes en `SilverFixture`. Se conserva el método `test_prepared_contract_integration`. Al solicitarlo se exige el manifiesto. Un archivo ausente o un digest incompatible produce un fallo explícito. Las pruebas preparadas con datos reales se contabilizan aparte.
 
@@ -109,7 +126,7 @@ Se eligió la misma versión de Python empleada en el proyecto y verificada loca
 
 El [workflow](../.github/workflows/ci.yml) escucha `push`, `pull_request` y `workflow_dispatch` con `contents: read`. El Job `checks` usa `ubuntu-24.04` y un timeout de diez minutos. Checkout descarta la persistencia de credenciales. Las dos acciones se fijan a commits completos de sus repositorios oficiales. La ejecución manual requiere que el workflow esté presente en la rama predeterminada. [Eventos de GitHub Actions](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows) · [Seguridad en Actions](https://docs.github.com/en/actions/reference/security/secure-use)
 
-El primer control después de preparar Python inspecciona el árbol. A continuación pip instala exclusivamente wheels fijadas y verifica las dependencias. Pytest incluye los cinco notebooks SQL, los dieciséis Python y ambos JSON en la misma suite que los casos heredados. La ejecución local validó el YAML y el contrato de sus pasos. El runner remoto, sus políticas, los eventos y el checkout en GitHub quedan pendientes. La primera ejecución autorizada debe conservar revisión analizada, evento, sistema operativo, versión de Python, estado, tiempos, alertas y resultado completo. Ante una discrepancia, detener el cierre y conservar el mensaje depurado antes de actuar.
+Después del checkout y la preparación de Python, el runner ejecutó la inspección del repositorio, instaló wheels con versiones y SHA-256 fijados, comprobó las dependencias y ejecutó pytest. La salida de la suite y las marcas de los pasos aprobaron el flujo completo. El control con Silver y los perfiles SQLite del corte usan material local excluido. La instalación de paquetes en CI requiere acceso al índice de paquetes. Los tests se ejecutan con los paquetes instalados y los archivos portables.
 
 [check_repository.py](../tools/check_repository.py) revisa archivos rastreados y candidatos nuevos admitidos por Git. Restringe tipos y carpetas, limita tamaño a 512 KiB y rechaza enlaces simbólicos, texto inválido, binarios, rutas de evidencia, tokens conocidos, credenciales, correos, directorios personales y patrones de salida cruda. Las excepciones se limitan a los dos JSON públicos de Jobs, el Markdown de Bronze y las configuraciones del proyecto, entre ellas el workflow. El programa informa regla, índice y línea sin imprimir valores. Se calibró la detección de dominios públicos para admitir los enlaces de documentación de Databricks. Las pruebas negativas usan valores sintéticos.
 
@@ -144,10 +161,10 @@ Este control comprueba que el proyecto conserva las referencias locales. Las úl
 |---|---|
 | Ejecutar la línea base completa y retener cada control | 85 aprobadas inicialmente, 84 heredadas portables y un control de Silver conservado por separado |
 | Comprobar los activos y fallos sintéticos | 35 casos nuevos aprobados, dentro de las 119 pruebas portables |
-| Aislar datos, paquetes y autenticación | Entorno limpio y copia pública verificados. Dependencias bloqueadas con hashes y `pip check` correcto |
+| Aislar datos, paquetes y autenticación | Entorno limpio y copia portable verificados. Dependencias bloqueadas con hashes y `pip check` correcto |
 | Preservar las capas aprobadas | Comparación estática de los 33 archivos y las cuatro referencias del proyecto |
 | Revisar y mantener | Guía local, actualización manual y documentos de continuidad preparados para evaluación |
-| Ejecutar el workflow en GitHub | **Pendiente de autorización para publicar la revisión y validar Actions** |
+| Ejecutar el workflow en GitHub | **PASS** · `checks` terminó en `success` para `332b019`. Las cifras verificadas constan en la sección de ejecución real |
 
 ## Competencias profesionales
 
@@ -160,3 +177,7 @@ Este control comprueba que el proyecto conserva las referencias locales. Las úl
 - Pytest y unittest, SQLite en memoria, dobles de componentes, compilación estática por celda, grafos y validación estricta de JSON.
 - SQLGlot con dialecto Databricks, reglas acotadas para Unity Catalog y controles de privacidad con casos negativos.
 - Entornos virtuales, instalación reproducible por SHA-256, GitHub Actions con permisos de lectura y comprobación offline en una copia limpia.
+
+## Seguimiento de E08
+
+El cierre E08 añade `LICENSE` en la raíz y amplía [la prueba existente de rutas](../tests/test_ci_assets.py). El control local conserva el análisis del contenido de cada archivo. El inventario candidato pasa a 57 archivos y la suite portable mantiene 119 casos. La ejecución hospedada de E07 auditó los 53 archivos de su propia revisión. [Resultados locales del cierre de E08](portfolio_review_08.md#cierre-local)

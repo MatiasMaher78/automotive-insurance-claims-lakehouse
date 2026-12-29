@@ -141,9 +141,10 @@ def test_invalid_job_json(invalid):
 
 
 def test_public_paths_only():
-    for path in (BRONZE_REPORT, MAIN.relative_to(ROOT).as_posix(), LAB.relative_to(ROOT).as_posix()):
+    for path in ("LICENSE", BRONZE_REPORT, MAIN.relative_to(ROOT).as_posix(), LAB.relative_to(ROOT).as_posix()):
         assert allowed_path(path)
-    for path in ("data/rows.py", "reports/e06/principal/private.txt", "tmp/dump.parquet",
+    for path in ("docs/LICENSE", "data/LICENSE", "LICENSE.txt", "LICENSE.bak", "license",
+                 "data/rows.py", "reports/e06/principal/private.txt", "tmp/dump.parquet",
                  ".env.local", "certificate.pem", "jobs/another.json", "notes.csv", "evidence/run.md",
                  "backup.zip", ".ssh/id_rsa", ".databrickscfg", "secrets.md", "data/rows.csv.py"):
         assert not allowed_path(path)

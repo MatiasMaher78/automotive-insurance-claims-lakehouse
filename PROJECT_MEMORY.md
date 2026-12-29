@@ -1,4 +1,18 @@
-# Memoria del proyecto · E07 · Validación local completada y CI remota pendiente
+# Memoria del proyecto · E08 · Cierre del portfolio
+
+## Decisión vigente
+
+**E07 y E08 PASS.** ChatGPT Web aprobó la revisión técnica y documental de E08. La entrega incluye la [portada](README.md), la [arquitectura y los dos diagramas](docs/architecture_08.md), la [revisión de publicación](docs/publication_review_08.md) y el [informe de cierre](docs/portfolio_review_08.md). La portada usa el caso de siniestros aprobados sin pago para explicar cómo se preserva el grano de cada movimiento. Los documentos E01–E06 conservan la evidencia técnica y las reglas originales.
+
+Se mantuvo la categoría Auto completa, incluido Motorcycle. El snapshot declara moneda sin especificar y carece de identidad evaluable de agente. Copyright © 2026 Matías Maher. El código, los diagramas y la documentación propios se distribuyen bajo la [licencia MIT](LICENSE). La revisión de privacidad conserva la advertencia sobre autoría visible, historial local privado y logs de Actions. El ZIP de evaluación excluye datos, credenciales, registros y el directorio Git.
+
+**Estado operativo.** Se incorporó `LICENSE` a la lista de rutas exactas y se extendió la prueba de privacidad. La suite portable local mantuvo sus 119 casos y el control del árbol candidato revisó 57 archivos con cero alertas. Se cotejaron historial, índice, Jobs, notebooks y huellas contra la evidencia aprobada. El repositorio continúa privado con diez archivos preparados. Se requiere autorización para crear el commit, hacer push o cambiar la visibilidad.
+
+## Cierre de E07 · PASS
+
+El commit `332b019` de `main` activó [CI](.github/workflows/ci.yml) en GitHub Actions mediante `push`. El Job `checks` terminó en `success` con Ubuntu 24.04 y Python 3.13.4. ChatGPT Web verificó independientemente los logs y aprobó el cierre. Pasaron **119 pruebas en 0,92 s**, se auditaron **53 archivos con cero alertas** y los diez pasos del historial finalizaron correctamente. El tiempo corresponde a pytest.
+
+El [informe E07](docs/testing_review_07.md) conserva la suite de origen de 85 pruebas, los 84 casos heredados portables y los 35 adicionales. Silver mantiene su control con datos preparados como ejecución separada. El repositorio sigue privado. El proyecto conserva cuatro huellas aprobadas en [E06](docs/orchestration_review_06.md) y la observación sobre el retry del ensayo aislado.
 
 ## Decisiones de testing y reproducibilidad
 
@@ -8,9 +22,9 @@ El [informe E07](docs/testing_review_07.md) registra **119 pruebas portables** (
 
 Se fijaron dependencias y SHA-256 en [requirements-test.txt](requirements-test.txt). El [workflow de CI](.github/workflows/ci.yml) usa `contents: read` y las acciones oficiales ancladas por commit. El bloque literal de instalación conserva exactamente el comando original. Las alertas preliminares del detector sobre sitios públicos de documentación se resolvieron acotando las excepciones. El control de rutas considera también archivos versionados que podrían haber sido forzados en Git.
 
-## Integridad y decisión pendiente
+## Integridad al cierre de E07
 
-Coinciden con `9ebe403` los notebooks, definiciones de Jobs, cotejador e informes anteriores. Las cuatro referencias del [cierre E06](docs/orchestration_review_06.md) se verificaron en local. El último inventario remoto corresponde a E06. El procedimiento de actualización de E07 es manual y requiere autorización. Quedan pendientes la revisión por ChatGPT Web, la autorización para publicar y la ejecución real de GitHub Actions.
+Se contrastaron contra `9ebe403` los notebooks, Jobs, el cotejador y los informes anteriores. Los cuatro valores documentados coinciden con las referencias de E06. Se corrigieron los correos de autoría y confirmación de la historia local con el alias `noreply` autorizado antes del primer envío de `main` al repositorio privado. La publicación inicial de E07 permitió validar el workflow real. La actualización de las capas en Databricks permanece bajo control manual.
 
 # Memoria del proyecto · Entregable 06 · PASS
 
@@ -135,7 +149,7 @@ Se realizó la preparación en Windows con Python 3.13.4, biblioteca estándar y
 
 ## Entorno y alcance
 
-25 de diciembre de 2026 según el equipo. Antes de crear la carpeta, `Get-ChildItem -Force C:\dev\Proyectos` y `Test-Path` confirmaron la ausencia del destino. Se creó `C:\dev\Proyectos\automotive-insurance-claims-lakehouse` mediante `New-Item`. La carpeta de sesión de OneDrive ya tenía metadatos Git. El destino es independiente.
+25 de diciembre de 2026 según el equipo. Se verificó que el directorio del proyecto estuviera separado del repositorio de la sesión.
 
 `python --version` y `git --version` devolvieron Python 3.13.4 y Git 2.53.0.windows.1. `Get-PSDrive C` registró 47.427.141.632 bytes libres. CIM rechazó la consulta de memoria. GlobalMemoryStatusEx vía ctypes registró 8.269.570.048 bytes físicos visibles y 907.689.984 disponibles en esa medición.
 

@@ -1,12 +1,10 @@
-# Estado vigente · E07 · Preparado para revisión de ChatGPT Web
+# Estado vigente · E00–E08 PASS · Repositorio privado
 
-**Último cierre aprobado · E06.** Se trabajó en `main` sobre `9ebe403`. El [informe técnico E07](docs/testing_review_07.md) documenta el diseño de testing y la [configuración de CI](.github/workflows/ci.yml). La decisión de aceptación de E07 y la primera ejecución de GitHub Actions quedan pendientes.
+**Evidencia remota de E07.** E07 completó la verificación en GitHub Actions. ChatGPT Web cotejó los logs de CI del commit `332b019` con Ubuntu 24.04 y Python 3.13.4. Se registraron **119 pruebas aprobadas en 0,92 s**, 53 archivos auditados, cero alertas y éxito en todos los pasos. El [cierre E07](docs/testing_review_07.md) distingue el runner de la suite sintética local y del control opcional Silver. Los Jobs y la validación de tablas corresponden a Databricks E02–E06.
 
-**Resultados locales.** Pasaron las 85 pruebas originales juntas. De ellas, 84 son portables y una de Silver contrasta el corte local. Las 84 más 35 controles nuevos dan 119 pruebas aprobadas en la copia limpia sin omisiones. El [control local de Silver](tests/check_silver_snapshot.py) pasó por separado. También se verificaron localmente los perfiles de conciliación y Gold sobre los archivos preparados.
+**Cierre de E08.** ChatGPT Web aprobó la revisión técnica y documental del [portfolio](docs/portfolio_review_08.md). El [README](README.md) incluye los dos diagramas y conduce al modelo dimensional y a los KPI. La [licencia MIT](LICENSE) cubre el código y la documentación propios, incluidos los diagramas. Copyright © 2026 Matías Maher. Se preservan las [licencias y atribuciones externas](docs/publication_review_08.md).
 
-**Límites de la evidencia.** La verificación de sintaxis, los dobles de Spark y las pruebas SQLite aportan evidencia local. La ejecución previa de Databricks sigue documentada en los informes E02–E06. E07 cotejó las cuatro huellas guardadas y preservó las definiciones existentes. La discrepancia histórica sobre el reintento del laboratorio permanece documentada.
-
-**Punto de continuación.** Revisar el ZIP de E07 y la matriz de criterios. Cualquier commit, push o publicación requiere autorización. El workflow se limita a verificaciones. Las modificaciones de Databricks se rigen por el procedimiento manual propuesto y requieren autorización independiente.
+**Punto de continuación.** La selección local para `docs: finalize lakehouse portfolio and add MIT license` incluye diez archivos. El árbol candidato tiene 57 archivos. La suite portable local aprobó 119 casos y la auditoría del árbol registró cero alertas. El control de rutas admite `LICENSE` en la raíz. Los pipelines, Jobs y fingerprints conservan la referencia aprobada. Esperar autorización para commit, push, cambio de visibilidad o ejecuciones remotas.
 
 ## Antecedentes del Entregable 06 · PASS
 
@@ -62,7 +60,7 @@ La revisión de E02 fijó Bronze como fuente de solo lectura de E03. Se preserva
 
 ## Material de trabajo vigente
 
-- Raíz: `C:\dev\Proyectos\automotive-insurance-claims-lakehouse`.
+- Raíz: `.`.
 - Original completo: `data/raw/insurance_v2_100k/csv.zip`, 31 tablas, 255.185 registros.
 - El paquete local de 10 CSV individuales en `data/prepared/insurance_v2_100k_auto/` fue la entrada de Bronze. El ZIP preparado se conserva localmente.
 - Verificación: `python prepare_auto.py` y `reports/insurance_v2_100k.json`. El informe identifica cada columna, tipo, clave, conteo y huella. README.md detalla las relaciones y PROJECT_MEMORY.md documenta las pruebas.
@@ -82,7 +80,7 @@ La evaluación y las decisiones que siguen corresponden a la primera fuente, con
 
 ## Contexto de coordinación · Automotive Insurance Claims Lakehouse
 
-**Estado al cierre del Entregable 00**. Fuente validada para práctica local. La siguiente fase requiere autorización del responsable del proyecto. Ruta de trabajo en Windows: `C:\dev\Proyectos\automotive-insurance-claims-lakehouse`.
+**Estado al cierre del Entregable 00**. Fuente validada para práctica local. La siguiente fase requiere autorización del responsable del proyecto. Ruta de trabajo en Windows: `.`.
 
 ## Evidencia disponible
 

@@ -12,7 +12,7 @@ PRIVATE_FOLDERS = {
     ".aws", ".azure", ".ssh", ".venv", "venv", "env", "node_modules",
 }
 PUBLIC_EXTENSIONS = {".py", ".md", ".sql"}
-CONFIGS = {".gitignore", "pytest.ini", "requirements-test.txt", ".github/workflows/ci.yml"}
+CONFIGS = {"LICENSE", ".gitignore", "pytest.ini", "requirements-test.txt", ".github/workflows/ci.yml"}
 MAX_BYTES = 512 * 1024
 
 # Indicar la regla y la línea. El contenido que disparó la alerta permanece local.
